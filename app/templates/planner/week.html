@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Week of {{ start }}</h1>
+<div class="grid stats">
+  {% for day in days %}
+  <article class="card">
+    <a href="{{ url_for('planner.today', date=day.date.isoformat()) }}"><strong>{{ day.date.strftime("%a %d") }}</strong></a>
+    <div class="muted">{{ day.minutes }} minutes logged</div>
+    {% for plan in day.plans %}<p>{{ plan.title }} · {{ plan.status }}</p>{% endfor %}
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

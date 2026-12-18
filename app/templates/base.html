@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SkillForge{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">Skill<span>Forge</span></div>
+    {% for href, icon, label, endpoint in [
+      (url_for('dashboard.home'), 'fa-gauge', 'Dashboard', 'dashboard.home'),
+      (url_for('skills.list_skills'), 'fa-layer-group', 'Skills', 'skills.list_skills'),
+      (url_for('tasks.list_tasks'), 'fa-list-check', 'Tasks', 'tasks.list_tasks'),
+      (url_for('planner.today'), 'fa-calendar-day', 'Planner', 'planner.today'),
+      (url_for('milestones.list_milestones'), 'fa-flag', 'Milestones', 'milestones.list_milestones'),
+      (url_for('notifications.log'), 'fa-bell', 'Reminders', 'notifications.log'),
+      (url_for('chatbot.chat'), 'fa-comments', 'Assistant', 'chatbot.chat'),
+      (url_for('profile.edit'), 'fa-user', 'Profile', 'profile.edit')
+    ] %}
+    <a class="side-link {% if request.endpoint == endpoint %}active{% endif %}" href="{{ href }}"><i class="fa {{ icon }}"></i> {{ label }}</a>
+    {% endfor %}
+    <form method="post" action="{{ url_for('auth.logout') }}" style="margin-top:18px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="secondary" type="submit">Log out</button>
+    </form>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-btn secondary" type="button" title="Open menu">Menu</button>
+      <div>
+        <strong>{{ current_user.name }}</strong>
+        <div class="muted">{{ current_user.timezone }}</div>
+      </div>
+      {% if current_user.picture %}
+      <img src="{{ url_for('static', filename='uploads/' + current_user.picture) }}" alt="Profile" width="42" height="42" style="border-radius:50%">
+      {% endif %}
+    </div>
+    {% include "partials/flashes.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+<main class="main">
+  {% include "partials/flashes.html" %}
+  {% block guest %}{% endblock %}
+</main>
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

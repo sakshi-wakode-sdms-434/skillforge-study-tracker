@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar"><h1>Milestones</h1><a class="button" href="{{ url_for('milestones.create') }}">New milestone</a></div>
+<div class="grid cards-2">
+  <section class="card">
+    <h2>Upcoming</h2>
+    {% for item in upcoming %}
+    <p><strong>{{ item.name }}</strong> {{ item.progress }}% · {{ item.target_date or "No date" }}
+      <a href="{{ url_for('milestones.edit', milestone_id=item.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('milestones.delete', milestone_id=item.id) }}" data-confirm="Delete this milestone?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger" type="submit">Delete</button></form></p>
+    {% else %}<div class="empty">No upcoming milestones.</div>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Completed</h2>
+    {% for item in done %}
+    <p><strong>{{ item.name }}</strong> {% if item.achieved_on %}on {{ item.achieved_on }}{% endif %}</p>
+    {% else %}<div class="empty">None completed yet.</div>{% endfor %}
+  </section>
+</div>
+{% endblock %}

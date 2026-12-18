@@ -1,0 +1,7 @@
+{% macro field(item) %}
+<label>
+  {{ item.label.text }}
+  {{ item(title=item.label.text) }}
+  {% for error in item.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+</label>
+{% endmacro %}

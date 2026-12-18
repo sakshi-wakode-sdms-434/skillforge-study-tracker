@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <h1>Skills</h1>
+  <div class="row-actions">
+    <a class="button" href="{{ url_for('skills.create') }}">New skill</a>
+    <form method="post" action="{{ url_for('skills.starter') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="secondary" type="submit" title="Add the starter skill list">Add starter skills</button>
+    </form>
+  </div>
+</div>
+{% if cards %}
+<div class="grid stats">
+  {% for skill, report in cards %}
+  <article class="card">
+    <a href="{{ url_for('skills.detail', skill_id=skill.id) }}"><strong>{{ skill.name }}</strong></a>
+    <div class="muted">{{ skill.status }} · {{ skill.category }}</div>
+    <div class="bar" title="Mastery score"><span style="width:{{ report.mastery }}%"></span></div>
+    <div>{{ report.mastery }}% mastery · {{ report.pending_topics }} topics open</div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">No skills yet. Create one, or add the starter list.</div>
+{% endif %}
+{% endblock %}

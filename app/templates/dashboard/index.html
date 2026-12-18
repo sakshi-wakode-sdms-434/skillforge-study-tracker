@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid stats">
+  {% for label, value in [
+    ("Skills", skills|length), ("Topics", topics|length), ("Tasks", tasks|length),
+    ("Completed", counts.get("Completed", 0)), ("Pending", counts.get("Pending", 0) + counts.get("Not Started", 0)),
+    ("In progress", counts.get("In Progress", 0)), ("Overdue", overdue|length), ("Milestones done", done_miles|length)
+  ] %}
+  <article class="card"><div class="muted">{{ label }}</div><div class="stat-value">{{ value }}</div></article>
+  {% endfor %}
+</div>
+<div class="grid cards-2" style="margin-top:16px">
+  <section class="card">
+    <h2>Overall learning</h2>
+    <div style="display:flex;gap:18px;align-items:center">
+      <div class="ring" style="--p: {{ overall }}"><strong>{{ overall }}%</strong></div>
+      <div>
+        <div>Study time: {{ (total_minutes / 60)|round(1) }} hours</div>
+        <div>This week: {{ (week_minutes / 60)|round(1) }} hours</div>
+        <div>Today's goal: {{ goal_day }}%</div>
+        <div class="bar" title="Daily goal"><span style="width:{{ goal_day }}%"></span></div>
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Task status</h2>
+    <canvas id="statusChart" height="140"></canvas>
+  </section>
+</div>
+<div class="grid cards-2" style="margin-top:16px">
+  <section class="card">
+    <h2>Skill progress</h2>
+    {% if reports %}
+      {% for item in reports %}
+      <div style="margin-bottom:12px">
+        <strong>{{ item.skill.name }}</strong>
+        <span class="muted">{{ item.report.mastery }}% mastery · {{ item.report.pending_topics }} topics open</span>
+        <div class="bar" title="Mastery"><span style="width:{{ item.report.mastery }}%"></span></div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">No skills yet. <a href="{{ url_for('skills.create') }}">Add one</a>.</div>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>Overdue</h2>
+    {% if overdue %}
+      {% for task in overdue %}
+      <p><a href="{{ url_for('tasks.detail', task_id=task.id) }}">{{ task.title }}</a>
+        <span class="badge danger">{{ (today - task.due_date).days }} days</span></p>
+      {% endfor %}
+    {% else %}
+      <div class="empty">Nothing overdue.</div>
+    {% endif %}
+    <h3>Coming up</h3>
+    {% for task in upcoming %}
+    <p><a href="{{ url_for('tasks.detail', task_id=task.id) }}">{{ task.title }}</a> <span class="muted">{{ task.due_date }}</span></p>
+    {% else %}
+    <div class="empty">No deadlines in the next 7 days.</div>
+    {% endfor %}
+  </section>
+</div>
+<div class="grid cards-2" style="margin-top:16px">
+  <section class="card">
+    <h2>Recent updates</h2>
+    {% for task in recent %}
+    <p><a href="{{ url_for('tasks.detail', task_id=task.id) }}">{{ task.title }}</a> <span class="badge">{{ task.status }}</span> {{ percents[task.id] }}%</p>
+    {% else %}<div class="empty">No tasks yet.</div>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Milestones</h2>
+    <h3>Done</h3>
+    {% for item in done_miles %}<p>{{ item.name }}</p>{% else %}<p class="muted">None yet.</p>{% endfor %}
+    <h3>Upcoming</h3>
+    {% for item in open_miles %}<p>{{ item.name }} <span class="muted">{{ item.target_date or "" }}</span></p>{% else %}<p class="muted">None yet.</p>{% endfor %}
+  </section>
+</div>
+<div class="grid cards-2" style="margin-top:16px">
+  <section class="card"><h2>Tasks completed by week</h2><canvas id="weekChart" height="140"></canvas></section>
+  <section class="card"><h2>Study hours by month</h2><canvas id="monthChart" height="140"></canvas></section>
+</div>
+<section class="card" style="margin-top:16px"><h2>Daily consistency</h2><canvas id="dayChart" height="90"></canvas></section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const text = "#a0a0a0";
+const orange = "#ff851b";
+new Chart(document.getElementById("statusChart"), {type:"doughnut", data:{labels:["Completed","Pending","In progress","Overdue"], datasets:[{data:[{{ counts.get('Completed', 0) }}, {{ counts.get('Pending', 0) + counts.get('Not Started', 0) }}, {{ counts.get('In Progress', 0) }}, {{ overdue|length }}], backgroundColor:["#22C55E","#F59E0B","#FF851B","#EF4444"]}]}});
+new Chart(document.getElementById("weekChart"), {type:"bar", data:{labels: {{ weekly|map(attribute='label')|list|tojson }}, datasets:[{label:"Completed", data: {{ weekly|map(attribute='count')|list|tojson }}, backgroundColor: orange}]}});
+new Chart(document.getElementById("monthChart"), {type:"line", data:{labels: {{ months|map(attribute='label')|list|tojson }}, datasets:[{label:"Hours", data: {{ months|map(attribute='hours')|list|tojson }}, borderColor: orange}]}});
+new Chart(document.getElementById("dayChart"), {type:"bar", data:{labels: {{ daily|map(attribute='label')|list|tojson }}, datasets:[{label:"Minutes", data: {{ daily|map(attribute='minutes')|list|tojson }}, backgroundColor: "#ff6b00"}]}});
+</script>
+{% endblock %}

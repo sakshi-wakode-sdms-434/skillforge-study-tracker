@@ -1,0 +1,111 @@
+:root {
+  --orange: #ff851b;
+  --deep: #ff6b00;
+  --bg: #101010;
+  --card: #1c1c1c;
+  --card-2: #252525;
+  --text: #ffffff;
+  --muted: #a0a0a0;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --line: rgba(255, 255, 255, 0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", sans-serif;
+}
+a { color: var(--orange); text-decoration: none; }
+a:hover { color: #ffb067; }
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 240px;
+  background: #141414;
+  border-right: 1px solid var(--line);
+  padding: 22px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand { font-weight: 700; letter-spacing: 0.04em; margin-bottom: 22px; }
+.brand span { color: var(--orange); }
+.side-link {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-bottom: 4px;
+}
+.side-link.active, .side-link:hover { background: var(--card-2); color: white; }
+.main { flex: 1; padding: 28px; min-width: 0; }
+.topbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 22px; }
+.grid { display: grid; gap: 16px; }
+.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cards-2 { grid-template-columns: 1.3fr 0.7fr; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+}
+.card h2, .card h3 { margin: 0 0 10px; }
+.muted { color: var(--muted); }
+.stat-value { font-size: 28px; font-weight: 700; }
+.btn, button, .button {
+  background: linear-gradient(90deg, var(--deep), var(--orange));
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn.secondary, .button.secondary { background: var(--card-2); color: white; }
+.btn.danger { background: var(--danger); }
+.btn:hover { filter: brightness(1.08); }
+input, select, textarea {
+  width: 100%;
+  background: #111;
+  color: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 6px;
+}
+label { display: block; margin-top: 12px; color: var(--muted); font-size: 14px; }
+.field-error { color: var(--danger); font-size: 13px; }
+.flash { padding: 12px 14px; border-radius: 12px; margin-bottom: 10px; }
+.flash.success { background: rgba(34, 197, 94, 0.15); }
+.flash.danger { background: rgba(239, 68, 68, 0.15); }
+.flash.warning { background: rgba(245, 158, 11, 0.15); }
+.bar { height: 8px; background: #333; border-radius: 99px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--deep), var(--orange)); }
+.ring {
+  width: 92px; height: 92px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: conic-gradient(var(--orange) calc(var(--p) * 1%), #333 0);
+}
+.ring strong { width: 68px; height: 68px; border-radius: 50%; background: var(--card); display: grid; place-items: center; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.badge { border-radius: 99px; padding: 3px 8px; font-size: 12px; background: var(--card-2); }
+.badge.danger { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
+.badge.ok { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+.auth-wrap { max-width: 460px; margin: 8vh auto; }
+.chat-bubble { background: var(--card-2); border-radius: 14px; padding: 12px; margin-bottom: 8px; white-space: pre-wrap; }
+.chat-bubble.you { border: 1px solid rgba(255, 133, 27, 0.4); }
+.menu-btn { display: none; }
+@media (max-width: 980px) {
+  .stats, .cards-2 { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .sidebar.open { display: block; position: fixed; z-index: 5; }
+  .menu-btn { display: inline-block; }
+  .main { padding: 16px; }
+}

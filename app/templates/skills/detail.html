@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "partials/fields.html" import field %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>{{ skill.name }}</h1>
+    <p class="muted">{{ skill.description }}</p>
+  </div>
+  <div class="row-actions">
+    <a class="button" href="{{ url_for('topics.create', skill_id=skill.id) }}">Add topic</a>
+    <a class="button secondary" href="{{ url_for('skills.edit', skill_id=skill.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('skills.delete', skill_id=skill.id) }}" data-confirm="Delete this skill and its topics?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+<div class="grid cards-2">
+  <section class="card">
+    <h2>Mastery {{ report.mastery }}%</h2>
+    <p class="muted">Threshold to mark Mastered: {{ threshold }}%. Weights: learning {{ weights.learning }}, practical {{ weights.practical }}, interview {{ weights.interview }}, video {{ weights.video }}, revision {{ weights.revision }}.</p>
+    {% for key, label in [("learning","Learning"),("practical","Practical"),("interview","Interview"),("video","Video"),("revision","Revision")] %}
+    <div>{{ label }} {{ report.components[key] }}%</div>
+    <div class="bar"><span style="width:{{ report.components[key] }}%"></span></div>
+    {% endfor %}
+    <p>Proficiency {{ skill.proficiency }}/10, target {{ skill.target_proficiency }}/10. Gap: {{ report.gap }}.</p>
+    <p>Next: {{ report.next }}</p>
+    <p>{{ report.completed_topics }}/{{ report.total_topics }} topics done. {{ report.completed_tasks }}/{{ report.total_tasks }} tasks done. {{ report.overdue_tasks }} overdue. {{ report.completed_subtasks }} subtasks done.</p>
+  </section>
+  <section class="card">
+    <h2>Topics</h2>
+    {% if roots %}
+      {% for topic in roots %}
+      <p><a href="{{ url_for('topics.detail', topic_id=topic.id) }}">{{ topic.name }}</a> <span class="badge">{{ topic.status }}</span></p>
+      {% endfor %}
+    {% else %}
+      <div class="empty">No topics yet.</div>
+    {% endif %}
+    <h3>Links</h3>
+    {% for item in skill.resources %}<p><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a></p>{% endfor %}
+    <form method="post" action="{{ url_for('skills.add_resource', skill_id=skill.id) }}">
+      {{ resource_form.hidden_tag() }}
+      {{ field(resource_form.title) }}
+      {{ field(resource_form.url) }}
+      <button type="submit" style="margin-top:12px">Add link</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

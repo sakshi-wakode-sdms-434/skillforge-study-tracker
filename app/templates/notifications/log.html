@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <h1>Reminders</h1>
+  <div class="row-actions">
+    <form method="post" action="{{ url_for('notifications.test_email') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" title="Send a test email">Test email</button></form>
+    <form method="post" action="{{ url_for('notifications.test_sms') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary" type="submit" title="Send a test SMS">Test SMS</button></form>
+    <form method="post" action="{{ url_for('notifications.run_now') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary" type="submit">Run reminders now</button></form>
+  </div>
+</div>
+<p class="muted">Email and SMS send only when the keys are set and the toggle is on in Profile. Failures are stored here and are not shown as sent.</p>
+<section class="card">
+  {% if rows %}
+  <table>
+    <thead><tr><th>When</th><th>Type</th><th>Channel</th><th>Recipient</th><th>Status</th><th>Error</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.sent_at }}</td>
+        <td>{{ row.notification_type }}{% if row.task %} · {{ row.task.title }}{% endif %}</td>
+        <td>{{ row.channel }}</td>
+        <td>{{ row.recipient }}</td>
+        <td><span class="badge {% if row.status == 'sent' %}ok{% elif row.status == 'failed' %}danger{% endif %}">{{ row.status }}</span></td>
+        <td>{{ row.error }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No notifications yet.</div>
+  {% endif %}
+</section>
+{% endblock %}

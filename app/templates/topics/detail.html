@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "partials/fields.html" import field %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>{{ topic.name }}</h1>
+    <p class="muted">{{ topic.skill.name }} · mastery {{ mastery }}% · {{ topic.status }}</p>
+  </div>
+  <div class="row-actions">
+    <a class="button" href="{{ url_for('tasks.create', skill=topic.skill_id, topic=topic.id) }}">Add task</a>
+    <a class="button secondary" href="{{ url_for('topics.edit', topic_id=topic.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('topics.delete', topic_id=topic.id) }}" data-confirm="Delete this topic?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+<section class="card">
+  <p>{{ topic.description }}</p>
+  {% for key, label in labels.items() %}
+  <div>{{ label }} {{ scores[key] }}%</div>
+  <div class="bar"><span style="width:{{ scores[key] }}%"></span></div>
+  {% endfor %}
+</section>
+<div class="grid cards-2" style="margin-top:16px">
+  <section class="card">
+    <h2>Subtopics</h2>
+    {% for child in children %}
+    <p><a href="{{ url_for('topics.detail', topic_id=child.id) }}">{{ child.name }}</a></p>
+    {% else %}<div class="empty">No subtopics.</div>{% endfor %}
+    <h2>Activities</h2>
+    {% for item in topic.activities %}
+    <p>{{ labels[item.activity_type] }}: {{ item.title }} · {{ item.progress }}% · {{ item.status }}</p>
+    {% else %}<div class="empty">No activities yet.</div>{% endfor %}
+    <form method="post" action="{{ url_for('topics.add_activity', topic_id=topic.id) }}">
+      {{ activity_form.hidden_tag() }}
+      {{ field(activity_form.activity_type) }}
+      {{ field(activity_form.title) }}
+      {{ field(activity_form.status) }}
+      {{ field(activity_form.progress) }}
+      {{ field(activity_form.notes) }}
+      <button type="submit" style="margin-top:12px">Save activity</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Interview questions</h2>
+    {% for item in topic.interviews %}
+    <p><strong>{{ item.question }}</strong><br>{{ item.answer }} <span class="badge">{{ item.readiness }}%</span></p>
+    {% else %}<div class="empty">No questions yet.</div>{% endfor %}
+    <form method="post" action="{{ url_for('topics.add_interview', topic_id=topic.id) }}">
+      {{ interview_form.hidden_tag() }}
+      {{ field(interview_form.question) }}
+      {{ field(interview_form.answer) }}
+      {{ field(interview_form.readiness) }}
+      <button type="submit" style="margin-top:12px">Save question</button>
+    </form>
+    <h2>Video practice history</h2>
+    {% for item in topic.videos|sort(attribute='recorded_on') %}
+    <p>{{ item.recorded_on }} · confidence {{ item.confidence }}/10 · clarity {{ item.clarity }} · communication {{ item.communication }} · accuracy {{ item.accuracy }}
+      {% if item.video_url %}<a href="{{ item.video_url }}" target="_blank" rel="noopener">Open</a>{% endif %}
+      <br><span class="muted">{{ item.notes }}</span></p>
+    {% else %}<div class="empty">No recordings yet.</div>{% endfor %}
+    <form method="post" action="{{ url_for('topics.add_video', topic_id=topic.id) }}">
+      {{ video_form.hidden_tag() }}
+      {{ field(video_form.video_url) }}
+      {{ field(video_form.recorded_on) }}
+      {{ field(video_form.confidence) }}
+      {{ field(video_form.clarity) }}
+      {{ field(video_form.communication) }}
+      {{ field(video_form.accuracy) }}
+      {{ field(video_form.notes) }}
+      <button type="submit" style="margin-top:12px">Save video practice</button>
+    </form>
+  </section>
+</div>
+<section class="card" style="margin-top:16px">
+  <h2>Links</h2>
+  {% for item in topic.resources %}<p><a href="{{ item.url }}">{{ item.title }}</a></p>{% endfor %}
+  <form method="post" action="{{ url_for('topics.add_resource', topic_id=topic.id) }}">
+    {{ resource_form.hidden_tag() }}
+    {{ field(resource_form.title) }}
+    {{ field(resource_form.url) }}
+    <button type="submit" style="margin-top:12px">Add link</button>
+  </form>
+</section>
+{% endblock %}

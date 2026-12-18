@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <h1>Study assistant</h1>
+  <form method="post" action="{{ url_for('chatbot.clear') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary" type="submit">Clear</button></form>
+</div>
+<section class="card">
+  {% for item in history %}
+  <div class="chat-bubble {% if item.role == 'you' %}you{% endif %}">{{ item.text }}</div>
+  {% else %}
+  <div class="empty">Ask about overdue work, what to study next, interview practice, or a daily summary.</div>
+  {% endfor %}
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <label>Ask {{ form.message(placeholder="What should I study next?") }}</label>
+    <button type="submit" style="margin-top:12px">Ask</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "partials/fields.html" import field %}
+{% block guest %}
+<div class="auth-wrap card">
+  <h1>Choose a new password</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ field(form.password) }}
+    {{ field(form.confirm) }}
+    <button type="submit" style="margin-top:16px">Update password</button>
+  </form>
+</div>
+{% endblock %}

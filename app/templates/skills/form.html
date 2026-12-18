@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "partials/fields.html" import field %}
+{% block content %}
+<div class="card" style="max-width:720px">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ field(form.name) }}
+    {{ field(form.description) }}
+    {{ field(form.category) }}
+    {{ field(form.difficulty) }}
+    {{ field(form.start_date) }}
+    {{ field(form.target_date) }}
+    {{ field(form.proficiency) }}
+    {{ field(form.target_proficiency) }}
+    {{ field(form.status) }}
+    {{ field(form.notes) }}
+    <button type="submit" style="margin-top:16px">Save skill</button>
+  </form>
+</div>
+{% endblock %}

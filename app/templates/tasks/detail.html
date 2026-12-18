@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "partials/fields.html" import field %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>{{ task.title }} {% if overdue %}<span class="badge danger">Overdue {{ (task.due_date).__str__() }}</span>{% endif %}</h1>
+    <p class="muted">{{ task.skill.name }} {% if task.topic %}· {{ task.topic.name }}{% endif %} · {{ task.priority }} · {{ task.status }}</p>
+  </div>
+  <div class="row-actions">
+    <a class="button secondary" href="{{ url_for('tasks.edit', task_id=task.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('tasks.delete', task_id=task.id) }}" data-confirm="Delete this task?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+<section class="card">
+  <p>{{ task.description }}</p>
+  <p>Progress {{ percent }}% · subtasks {{ done }} done, {{ pending }} open{% if total %} of {{ total }}{% endif %}</p>
+  <div class="bar"><span style="width:{{ percent }}%"></span></div>
+  <p class="muted">Created {{ task.created_at }} · Updated {{ task.updated_at }}</p>
+  <p>{{ task.notes }}</p>
+</section>
+<div class="grid cards-2" style="margin-top:16px">
+  <section class="card">
+    <h2>Subtasks</h2>
+    {% for sub in task.subtasks %}
+    <form method="post" action="{{ url_for('tasks.subtask_status', subtask_id=sub.id) }}" class="row-actions">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <span>{{ sub.title }} {% if sub.is_mandatory %}<span class="badge">Required</span>{% endif %}</span>
+      <select name="status" title="Subtask status">
+        {% for item in ["Not Started","Pending","In Progress","On Hold","Deferred","Blocked","Completed","Cancelled"] %}
+        <option {% if sub.status == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+      </select>
+      <button type="submit">Update</button>
+    </form>
+    {% else %}<div class="empty">No subtasks. Progress uses the manual percent.</div>{% endfor %}
+    <form method="post">
+      <input type="hidden" name="form_name" value="subtask">
+      {{ sub_form.hidden_tag() }}
+      {{ field(sub_form.title) }}
+      {{ field(sub_form.start_date) }}
+      {{ field(sub_form.due_date) }}
+      {{ field(sub_form.priority) }}
+      {{ field(sub_form.status) }}
+      <label>{{ sub_form.is_mandatory() }} Mandatory</label>
+      {{ field(sub_form.notes) }}
+      <button type="submit" style="margin-top:12px">Add subtask</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Links</h2>
+    {% for item in task.resources %}<p><a href="{{ item.url }}">{{ item.title }}</a></p>{% endfor %}
+    <form method="post">
+      <input type="hidden" name="form_name" value="resource">
+      {{ resource_form.hidden_tag() }}
+      {{ field(resource_form.title) }}
+      {{ field(resource_form.url) }}
+      <button type="submit" style="margin-top:12px">Add link</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

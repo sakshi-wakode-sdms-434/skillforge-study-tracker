@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "partials/fields.html" import field %}
+{% block content %}
+<div class="topbar">
+  <h1>{{ current.strftime("%A %d %b %Y") }}</h1>
+  <div class="row-actions">
+    <a class="button secondary" href="{{ url_for('planner.week') }}">Week</a>
+    <a class="button secondary" href="{{ url_for('planner.month') }}">Calendar</a>
+  </div>
+</div>
+<div class="grid stats">
+  <article class="card"><div class="muted">Planned</div><div class="stat-value">{{ planned }}m</div></article>
+  <article class="card"><div class="muted">Actual</div><div class="stat-value">{{ actual }}m</div></article>
+  <article class="card"><div class="muted">Done</div><div class="stat-value">{{ done }}</div></article>
+  <article class="card"><div class="muted">Left / productivity</div><div class="stat-value">{{ remaining }} / {{ productivity }}%</div></article>
+</div>
+<div class="grid cards-2" style="margin-top:16px">
+  <section class="card">
+    <h2>Today's plan</h2>
+    {% for plan in plans %}
+    <p><strong>{{ plan.title }}</strong> {{ plan.start_time or "" }}-{{ plan.end_time or "" }} · {{ plan.status }} · {{ plan.actual_minutes }}/{{ plan.estimated_minutes }} min
+      <span class="row-actions">
+        <form method="post" action="{{ url_for('planner.done', plan_id=plan.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Done</button></form>
+        <form method="post" action="{{ url_for('planner.reschedule', plan_id=plan.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary" type="submit">Move to tomorrow</button></form>
+        <form method="post" action="{{ url_for('planner.delete', plan_id=plan.id) }}" data-confirm="Delete this block?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger" type="submit">Delete</button></form>
+      </span>
+    </p>
+    {% else %}<div class="empty">Nothing planned.</div>{% endfor %}
+    <h3>Missed earlier</h3>
+    {% for plan in missed %}
+    <p>{{ plan.plan_date }} · {{ plan.title }}
+      <form method="post" action="{{ url_for('planner.reschedule', plan_id=plan.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Reschedule</button></form>
+    </p>
+    {% else %}<p class="muted">No missed blocks.</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Add a block</h2>
+    <form method="post" action="{{ url_for('planner.add') }}">
+      {{ form.hidden_tag() }}
+      {{ field(form.title) }}
+      {{ field(form.plan_date) }}
+      {{ field(form.start_time) }}
+      {{ field(form.end_time) }}
+      {{ field(form.estimated_minutes) }}
+      {{ field(form.actual_minutes) }}
+      {{ field(form.status) }}
+      {{ field(form.notes) }}
+      <button type="submit" style="margin-top:12px">Save plan</button>
+    </form>
+    <h2>Log extra minutes</h2>
+    <form method="post" action="{{ url_for('planner.session') }}">
+      {{ session_form.hidden_tag() }}
+      {{ field(session_form.session_date) }}
+      {{ field(session_form.minutes) }}
+      {{ field(session_form.notes) }}
+      <button type="submit" style="margin-top:12px">Log study time</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

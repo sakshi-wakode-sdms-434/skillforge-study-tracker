@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.env
+*.db
+*.sqlite
+*.sqlite3
+instance/
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+.DS_Store
+Thumbs.db

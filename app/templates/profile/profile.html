@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "partials/fields.html" import field %}
+{% block content %}
+<div class="card" style="max-width:760px">
+  <h1>Profile</h1>
+  <p class="muted">Mastery uses these weights. A skill is not Mastered from finished tasks alone. It also needs the mastery score and the proficiency target.</p>
+  <form method="post" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    {{ field(form.name) }}
+    {{ field(form.email) }}
+    {{ field(form.mobile) }}
+    {{ field(form.timezone) }}
+    {{ field(form.picture) }}
+    {{ field(form.daily_goal_minutes) }}
+    {{ field(form.weekly_goal_minutes) }}
+    <label>{{ form.email_reminders() }} Email reminders</label>
+    <label>{{ form.sms_reminders() }} SMS reminders</label>
+    {{ field(form.mastery_threshold) }}
+    {{ field(form.weight_learning) }}
+    {{ field(form.weight_practical) }}
+    {{ field(form.weight_interview) }}
+    {{ field(form.weight_video) }}
+    {{ field(form.weight_revision) }}
+    <button type="submit" style="margin-top:16px">Save profile</button>
+  </form>
+</div>
+{% endblock %}
